@@ -165,10 +165,10 @@ export class CircularSectorDashboardElement extends UmbElementMixin(LitElement) 
   private _layers: Array<ILayerDefinition> = [createDefaultLayer(0)];
 
   @state()
-  private _layersPanelOpen = true;
+  private _layersPanelOpen = false;
 
   @state()
-  private _svgPanelOpen = true;
+  private _svgPanelOpen = false;
 
   @state()
   private _geometryPanelOpen = true;
@@ -807,6 +807,189 @@ export class CircularSectorDashboardElement extends UmbElementMixin(LitElement) 
         <div class="main-grid">
           <div class="controls-column">
             <casko-details-box
+              headline="SVG"
+              .open=${this._svgPanelOpen}
+              .expandActionLabel=${"Expand SVG settings"}
+              .collapseActionLabel=${"Collapse SVG settings"}
+              .expandActionIcon=${"navigation-down"}
+              .collapseActionIcon=${"navigation-up"}
+              @open-change=${this.#onSvgPanelOpenChange}>
+              <div class="box-intro">
+                SVG framing and metadata for the preview and output.
+              </div>
+
+              <casko-compact-field
+                label="Title"
+                description="Used for the SVG title element.">
+                <casko-value-set-input
+                  class="compact-input"
+                  type="text"
+                  .value=${this._svgSettings.title}
+                  @value-change=${this.#onSvgTextInput("title")}>
+                </casko-value-set-input>
+              </casko-compact-field>
+
+              <div class="fields compact-grid">
+                ${this.#renderCompactField({
+                  label: "Width",
+                  description: "Rendered SVG width.",
+                  value: this._svgSettings.width,
+                  min: 1,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("width"),
+                })}
+                ${this.#renderCompactField({
+                  label: "Height",
+                  description: "Rendered SVG height.",
+                  value: this._svgSettings.height,
+                  min: 1,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("height"),
+                })}
+                ${this.#renderCompactField({
+                  label: "ViewBox X",
+                  description: "Left position of the SVG viewBox.",
+                  value: this._svgSettings.viewBoxX,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("viewBoxX"),
+                })}
+                ${this.#renderCompactField({
+                  label: "ViewBox Y",
+                  description: "Top position of the SVG viewBox.",
+                  value: this._svgSettings.viewBoxY,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("viewBoxY"),
+                })}
+                ${this.#renderCompactField({
+                  label: "ViewBox width",
+                  description: "Width of the SVG viewBox.",
+                  value: this._svgSettings.viewBoxWidth,
+                  min: 1,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("viewBoxWidth"),
+                })}
+                ${this.#renderCompactField({
+                  label: "ViewBox height",
+                  description: "Height of the SVG viewBox.",
+                  value: this._svgSettings.viewBoxHeight,
+                  min: 1,
+                  step: 1,
+                  onInput: this.#onSvgNumberInput("viewBoxHeight"),
+                })}
+              </div>
+            </casko-details-box>
+
+            <casko-details-box
+              headline="Geometry defaults"
+              .open=${this._geometryPanelOpen}
+              .expandActionLabel=${"Expand geometry defaults"}
+              .collapseActionLabel=${"Collapse geometry defaults"}
+              .expandActionIcon=${"navigation-down"}
+              .collapseActionIcon=${"navigation-up"}
+              @open-change=${this.#onGeometryPanelOpenChange}>
+              <div class="layer-body">
+                <div class="box-intro">
+                  These values are the fallback for every layer unless the layer sets its own
+                  override.
+                </div>
+
+                ${this.#renderValuesField({
+                  label: "Values",
+                  description:
+                    "Positive values separated by spaces, commas, or new lines.",
+                  value: this._globalSettings.values,
+                  distributeValues: this._globalSettings.distributeValues,
+                  totalValue: this.#getDisplayedTotalValue(
+                    this._globalSettings.values,
+                    this._globalSettings.distributeValues,
+                    this._globalSettings.totalValue,
+                  ),
+                  onInput: this.#onGlobalValuesInput,
+                  onDistributeToggle: this.#onGlobalDistributeValuesChange,
+                  onTotalInput: this.#onGlobalNumberInput("totalValue"),
+                })}
+
+                <div class="fields compact-grid">
+                  ${this.#renderTextField({
+                    label: "Radius values",
+                    description:
+                      "One or more positive radius values separated by spaces, commas, or new lines.",
+                    value: this._globalSettings.radiusValues,
+                    onInput: this.#onGlobalRadiusValuesInput,
+                  })}
+                  ${this.#renderTextField({
+                    label: "Height values",
+                    description:
+                      "One or more positive height values separated by spaces, commas, or new lines.",
+                    value: this._globalSettings.heightValues,
+                    onInput: this.#onGlobalHeightValuesInput,
+                  })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${this.#renderCompactField({
+                    label: "Theta",
+                    description: "Rotation in degrees.",
+                    value: this._globalSettings.thetaDegrees,
+                    min: -180,
+                    max: 180,
+                    step: 1,
+                    onInput: this.#onGlobalNumberInput("thetaDegrees"),
+                  })}
+                  ${this.#renderAlignmentActionBar({
+                    label: "Alignment",
+                    value: this._globalSettings.alignment,
+                    description:
+                      "Choose whether theta represents the start, center, or end of the first sector.",
+                    onChange: (alignment) => this.#onGlobalAlignmentChange(alignment),
+                  })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${this.#renderCompactField({
+                    label: "Gap",
+                    description: "Space between sectors.",
+                    value: this._globalSettings.gap,
+                    min: 0,
+                    max: 48,
+                    step: 1,
+                    onInput: this.#onGlobalNumberInput("gap"),
+                  })}
+                  ${this.#renderCompactField({
+                    label: "Border radius",
+                    description: "Rounds the rendered sector path corners.",
+                    value: this._globalSettings.borderRadius,
+                    min: 0,
+                    max: 48,
+                    step: 1,
+                    onInput: this.#onGlobalNumberInput("borderRadius"),
+                  })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${this.#renderCompactField({
+                    label: "Center X",
+                    description: "Horizontal center position of the sector set.",
+                    value: this._globalSettings.centerX,
+                    min: 0,
+                    max: PREVIEW_SIZE,
+                    step: 1,
+                    onInput: this.#onGlobalNumberInput("centerX"),
+                  })}
+                  ${this.#renderCompactField({
+                    label: "Center Y",
+                    description: "Vertical center position of the sector set.",
+                    value: this._globalSettings.centerY,
+                    min: 0,
+                    max: PREVIEW_SIZE,
+                    step: 1,
+                    onInput: this.#onGlobalNumberInput("centerY"),
+                  })}
+                </div>
+              </div>
+            </casko-details-box>
+
+            <casko-details-box
               headline="Layers"
               padding="0px"
               .open=${this._layersPanelOpen}
@@ -951,187 +1134,6 @@ export class CircularSectorDashboardElement extends UmbElementMixin(LitElement) 
               </div>
             </casko-details-box>
 
-            <casko-details-box
-              headline="SVG"
-              .open=${this._svgPanelOpen}
-              .expandActionLabel=${"Expand SVG settings"}
-              .collapseActionLabel=${"Collapse SVG settings"}
-              .expandActionIcon=${"navigation-down"}
-              .collapseActionIcon=${"navigation-up"}
-              @open-change=${this.#onSvgPanelOpenChange}>
-              <div class="box-intro">
-                SVG framing and metadata for the preview and output.
-              </div>
-
-              <casko-compact-field
-                label="Title"
-                description="Used for the SVG title element.">
-                <casko-value-set-input
-                  class="compact-input"
-                  type="text"
-                  .value=${this._svgSettings.title}
-                  @value-change=${this.#onSvgTextInput("title")}>
-                </casko-value-set-input>
-              </casko-compact-field>
-
-              <div class="fields compact-grid">
-                ${this.#renderCompactField({
-                  label: "Width",
-                  description: "Rendered SVG width.",
-                  value: this._svgSettings.width,
-                  min: 1,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("width"),
-                })}
-                ${this.#renderCompactField({
-                  label: "Height",
-                  description: "Rendered SVG height.",
-                  value: this._svgSettings.height,
-                  min: 1,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("height"),
-                })}
-                ${this.#renderCompactField({
-                  label: "ViewBox X",
-                  description: "Left position of the SVG viewBox.",
-                  value: this._svgSettings.viewBoxX,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("viewBoxX"),
-                })}
-                ${this.#renderCompactField({
-                  label: "ViewBox Y",
-                  description: "Top position of the SVG viewBox.",
-                  value: this._svgSettings.viewBoxY,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("viewBoxY"),
-                })}
-                ${this.#renderCompactField({
-                  label: "ViewBox width",
-                  description: "Width of the SVG viewBox.",
-                  value: this._svgSettings.viewBoxWidth,
-                  min: 1,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("viewBoxWidth"),
-                })}
-                ${this.#renderCompactField({
-                  label: "ViewBox height",
-                  description: "Height of the SVG viewBox.",
-                  value: this._svgSettings.viewBoxHeight,
-                  min: 1,
-                  step: 1,
-                  onInput: this.#onSvgNumberInput("viewBoxHeight"),
-                })}
-              </div>
-            </casko-details-box>
-
-            <casko-details-box
-              headline="Geometry defaults"
-              .open=${this._geometryPanelOpen}
-              .expandActionLabel=${"Expand geometry defaults"}
-              .collapseActionLabel=${"Collapse geometry defaults"}
-              .expandActionIcon=${"navigation-down"}
-              .collapseActionIcon=${"navigation-up"}
-              @open-change=${this.#onGeometryPanelOpenChange}>
-              <div class="box-intro">
-                These values are the fallback for every layer unless the layer sets its own
-                override.
-              </div>
-
-              ${this.#renderValuesField({
-                label: "Values",
-                description:
-                  "Positive values separated by spaces, commas, or new lines.",
-                value: this._globalSettings.values,
-                distributeValues: this._globalSettings.distributeValues,
-                totalValue: this.#getDisplayedTotalValue(
-                  this._globalSettings.values,
-                  this._globalSettings.distributeValues,
-                  this._globalSettings.totalValue,
-                ),
-                onInput: this.#onGlobalValuesInput,
-                onDistributeToggle: this.#onGlobalDistributeValuesChange,
-                onTotalInput: this.#onGlobalNumberInput("totalValue"),
-              })}
-
-              <div class="fields compact-grid">
-                ${this.#renderTextField({
-                  label: "Radius values",
-                  description:
-                    "One or more positive radius values separated by spaces, commas, or new lines.",
-                  value: this._globalSettings.radiusValues,
-                  onInput: this.#onGlobalRadiusValuesInput,
-                })}
-                ${this.#renderTextField({
-                  label: "Height values",
-                  description:
-                    "One or more positive height values separated by spaces, commas, or new lines.",
-                  value: this._globalSettings.heightValues,
-                  onInput: this.#onGlobalHeightValuesInput,
-                })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${this.#renderCompactField({
-                  label: "Theta",
-                  description: "Rotation in degrees.",
-                  value: this._globalSettings.thetaDegrees,
-                  min: -180,
-                  max: 180,
-                  step: 1,
-                  onInput: this.#onGlobalNumberInput("thetaDegrees"),
-                })}
-                ${this.#renderAlignmentActionBar({
-                  label: "Alignment",
-                  value: this._globalSettings.alignment,
-                  description:
-                    "Choose whether theta represents the start, center, or end of the first sector.",
-                  onChange: (alignment) => this.#onGlobalAlignmentChange(alignment),
-                })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${this.#renderCompactField({
-                  label: "Gap",
-                  description: "Space between sectors.",
-                  value: this._globalSettings.gap,
-                  min: 0,
-                  max: 48,
-                  step: 1,
-                  onInput: this.#onGlobalNumberInput("gap"),
-                })}
-                ${this.#renderCompactField({
-                  label: "Border radius",
-                  description: "Rounds the rendered sector path corners.",
-                  value: this._globalSettings.borderRadius,
-                  min: 0,
-                  max: 48,
-                  step: 1,
-                  onInput: this.#onGlobalNumberInput("borderRadius"),
-                })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${this.#renderCompactField({
-                  label: "Center X",
-                  description: "Horizontal center position of the sector set.",
-                  value: this._globalSettings.centerX,
-                  min: 0,
-                  max: PREVIEW_SIZE,
-                  step: 1,
-                  onInput: this.#onGlobalNumberInput("centerX"),
-                })}
-                ${this.#renderCompactField({
-                  label: "Center Y",
-                  description: "Vertical center position of the sector set.",
-                  value: this._globalSettings.centerY,
-                  min: 0,
-                  max: PREVIEW_SIZE,
-                  step: 1,
-                  onInput: this.#onGlobalNumberInput("centerY"),
-                })}
-              </div>
-            </casko-details-box>
-
           </div>
 
           <div class="preview-column">
@@ -1247,7 +1249,6 @@ export class CircularSectorDashboardElement extends UmbElementMixin(LitElement) 
       }
 
       .box-intro {
-        margin-bottom: 0.75rem;
         color: #49566f;
         line-height: 1.4;
       }

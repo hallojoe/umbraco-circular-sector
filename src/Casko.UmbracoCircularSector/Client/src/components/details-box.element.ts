@@ -234,8 +234,9 @@ export class CaskoDetailsBoxElement extends LitElement {
   }
 
   render() {
-    const boxStyle = this.padding
-      ? `--uui-box-header-padding: 0; --uui-box-default-padding: ${this.padding};`
+    const bodyPadding = this.open ? this.padding : "0px";
+    const boxStyle = bodyPadding
+      ? `--uui-box-header-padding: 0; --uui-box-default-padding: ${bodyPadding};`
       : "--uui-box-header-padding: 0;";
 
     return html`

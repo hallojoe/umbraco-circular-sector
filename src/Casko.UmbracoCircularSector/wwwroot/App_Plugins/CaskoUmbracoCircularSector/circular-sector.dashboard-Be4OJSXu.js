@@ -548,9 +548,9 @@ let b = class extends Ve {
     });
   }
   render() {
-    const e = this.padding ? `--uui-box-header-padding: 0; --uui-box-default-padding: ${this.padding};` : "--uui-box-header-padding: 0;";
+    const e = this.open ? this.padding : "0px", t = e ? `--uui-box-header-padding: 0; --uui-box-default-padding: ${e};` : "--uui-box-header-padding: 0;";
     return m`
-      <uui-box style=${e}>
+      <uui-box style=${t}>
         <div slot="headline" class="headline">
           ${A(this, S, Xt).call(this)}
           ${A(this, S, Yt).call(this)}
@@ -804,7 +804,7 @@ let k = class extends sa(Ve) {
   constructor() {
     super(), v(this, s), this._globalSettings = structuredClone(
       Bt
-    ), this._svgSettings = structuredClone(Et), this._layers = [Oe(0)], this._layersPanelOpen = !0, this._svgPanelOpen = !0, this._geometryPanelOpen = !0, this._copied = !1, v(this, _e), v(this, $e), v(this, T, (e) => (t) => {
+    ), this._svgSettings = structuredClone(Et), this._layers = [Oe(0)], this._layersPanelOpen = !1, this._svgPanelOpen = !1, this._geometryPanelOpen = !0, this._copied = !1, v(this, _e), v(this, $e), v(this, T, (e) => (t) => {
       const a = t.detail.values[0];
       typeof a != "number" || Number.isNaN(a) || l(this, s, N).call(this, e, a);
     }), v(this, De, (e) => {
@@ -917,6 +917,181 @@ let k = class extends sa(Ve) {
 
         <div class="main-grid">
           <div class="controls-column">
+            <casko-details-box
+              headline="SVG"
+              .open=${this._svgPanelOpen}
+              .expandActionLabel=${"Expand SVG settings"}
+              .collapseActionLabel=${"Collapse SVG settings"}
+              .expandActionIcon=${"navigation-down"}
+              .collapseActionIcon=${"navigation-up"}
+              @open-change=${u(this, st)}>
+              <div class="box-intro">
+                SVG framing and metadata for the preview and output.
+              </div>
+
+              <casko-compact-field
+                label="Title"
+                description="Used for the SVG title element.">
+                <casko-value-set-input
+                  class="compact-input"
+                  type="text"
+                  .value=${this._svgSettings.title}
+                  @value-change=${u(this, He).call(this, "title")}>
+                </casko-value-set-input>
+              </casko-compact-field>
+
+              <div class="fields compact-grid">
+                ${l(this, s, C).call(this, {
+      label: "Width",
+      description: "Rendered SVG width.",
+      value: this._svgSettings.width,
+      min: 1,
+      step: 1,
+      onInput: u(this, R).call(this, "width")
+    })}
+                ${l(this, s, C).call(this, {
+      label: "Height",
+      description: "Rendered SVG height.",
+      value: this._svgSettings.height,
+      min: 1,
+      step: 1,
+      onInput: u(this, R).call(this, "height")
+    })}
+                ${l(this, s, C).call(this, {
+      label: "ViewBox X",
+      description: "Left position of the SVG viewBox.",
+      value: this._svgSettings.viewBoxX,
+      step: 1,
+      onInput: u(this, R).call(this, "viewBoxX")
+    })}
+                ${l(this, s, C).call(this, {
+      label: "ViewBox Y",
+      description: "Top position of the SVG viewBox.",
+      value: this._svgSettings.viewBoxY,
+      step: 1,
+      onInput: u(this, R).call(this, "viewBoxY")
+    })}
+                ${l(this, s, C).call(this, {
+      label: "ViewBox width",
+      description: "Width of the SVG viewBox.",
+      value: this._svgSettings.viewBoxWidth,
+      min: 1,
+      step: 1,
+      onInput: u(this, R).call(this, "viewBoxWidth")
+    })}
+                ${l(this, s, C).call(this, {
+      label: "ViewBox height",
+      description: "Height of the SVG viewBox.",
+      value: this._svgSettings.viewBoxHeight,
+      min: 1,
+      step: 1,
+      onInput: u(this, R).call(this, "viewBoxHeight")
+    })}
+              </div>
+            </casko-details-box>
+
+            <casko-details-box
+              headline="Geometry defaults"
+              .open=${this._geometryPanelOpen}
+              .expandActionLabel=${"Expand geometry defaults"}
+              .collapseActionLabel=${"Collapse geometry defaults"}
+              .expandActionIcon=${"navigation-down"}
+              .collapseActionIcon=${"navigation-up"}
+              @open-change=${u(this, lt)}>
+              <div class="layer-body">
+                <div class="box-intro">
+                  These values are the fallback for every layer unless the layer sets its own
+                  override.
+                </div>
+
+                ${l(this, s, ot).call(this, {
+      label: "Values",
+      description: "Positive values separated by spaces, commas, or new lines.",
+      value: this._globalSettings.values,
+      distributeValues: this._globalSettings.distributeValues,
+      totalValue: l(this, s, Be).call(this, this._globalSettings.values, this._globalSettings.distributeValues, this._globalSettings.totalValue),
+      onInput: u(this, De),
+      onDistributeToggle: u(this, We),
+      onTotalInput: u(this, T).call(this, "totalValue")
+    })}
+
+                <div class="fields compact-grid">
+                  ${l(this, s, ee).call(this, {
+      label: "Radius values",
+      description: "One or more positive radius values separated by spaces, commas, or new lines.",
+      value: this._globalSettings.radiusValues,
+      onInput: u(this, Ne)
+    })}
+                  ${l(this, s, ee).call(this, {
+      label: "Height values",
+      description: "One or more positive height values separated by spaces, commas, or new lines.",
+      value: this._globalSettings.heightValues,
+      onInput: u(this, qe)
+    })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${l(this, s, C).call(this, {
+      label: "Theta",
+      description: "Rotation in degrees.",
+      value: this._globalSettings.thetaDegrees,
+      min: -180,
+      max: 180,
+      step: 1,
+      onInput: u(this, T).call(this, "thetaDegrees")
+    })}
+                  ${l(this, s, ct).call(this, {
+      label: "Alignment",
+      value: this._globalSettings.alignment,
+      description: "Choose whether theta represents the start, center, or end of the first sector.",
+      onChange: (i) => u(this, Ge).call(this, i)
+    })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${l(this, s, C).call(this, {
+      label: "Gap",
+      description: "Space between sectors.",
+      value: this._globalSettings.gap,
+      min: 0,
+      max: 48,
+      step: 1,
+      onInput: u(this, T).call(this, "gap")
+    })}
+                  ${l(this, s, C).call(this, {
+      label: "Border radius",
+      description: "Rounds the rendered sector path corners.",
+      value: this._globalSettings.borderRadius,
+      min: 0,
+      max: 48,
+      step: 1,
+      onInput: u(this, T).call(this, "borderRadius")
+    })}
+                </div>
+
+                <div class="fields compact-grid">
+                  ${l(this, s, C).call(this, {
+      label: "Center X",
+      description: "Horizontal center position of the sector set.",
+      value: this._globalSettings.centerX,
+      min: 0,
+      max: L,
+      step: 1,
+      onInput: u(this, T).call(this, "centerX")
+    })}
+                  ${l(this, s, C).call(this, {
+      label: "Center Y",
+      description: "Vertical center position of the sector set.",
+      value: this._globalSettings.centerY,
+      min: 0,
+      max: L,
+      step: 1,
+      onInput: u(this, T).call(this, "centerY")
+    })}
+                </div>
+              </div>
+            </casko-details-box>
+
             <casko-details-box
               headline="Layers"
               padding="0px"
@@ -1042,179 +1217,6 @@ let k = class extends sa(Ve) {
                       </div>
                     </casko-details-box>
                   `;
-    })}
-              </div>
-            </casko-details-box>
-
-            <casko-details-box
-              headline="SVG"
-              .open=${this._svgPanelOpen}
-              .expandActionLabel=${"Expand SVG settings"}
-              .collapseActionLabel=${"Collapse SVG settings"}
-              .expandActionIcon=${"navigation-down"}
-              .collapseActionIcon=${"navigation-up"}
-              @open-change=${u(this, st)}>
-              <div class="box-intro">
-                SVG framing and metadata for the preview and output.
-              </div>
-
-              <casko-compact-field
-                label="Title"
-                description="Used for the SVG title element.">
-                <casko-value-set-input
-                  class="compact-input"
-                  type="text"
-                  .value=${this._svgSettings.title}
-                  @value-change=${u(this, He).call(this, "title")}>
-                </casko-value-set-input>
-              </casko-compact-field>
-
-              <div class="fields compact-grid">
-                ${l(this, s, C).call(this, {
-      label: "Width",
-      description: "Rendered SVG width.",
-      value: this._svgSettings.width,
-      min: 1,
-      step: 1,
-      onInput: u(this, R).call(this, "width")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "Height",
-      description: "Rendered SVG height.",
-      value: this._svgSettings.height,
-      min: 1,
-      step: 1,
-      onInput: u(this, R).call(this, "height")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "ViewBox X",
-      description: "Left position of the SVG viewBox.",
-      value: this._svgSettings.viewBoxX,
-      step: 1,
-      onInput: u(this, R).call(this, "viewBoxX")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "ViewBox Y",
-      description: "Top position of the SVG viewBox.",
-      value: this._svgSettings.viewBoxY,
-      step: 1,
-      onInput: u(this, R).call(this, "viewBoxY")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "ViewBox width",
-      description: "Width of the SVG viewBox.",
-      value: this._svgSettings.viewBoxWidth,
-      min: 1,
-      step: 1,
-      onInput: u(this, R).call(this, "viewBoxWidth")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "ViewBox height",
-      description: "Height of the SVG viewBox.",
-      value: this._svgSettings.viewBoxHeight,
-      min: 1,
-      step: 1,
-      onInput: u(this, R).call(this, "viewBoxHeight")
-    })}
-              </div>
-            </casko-details-box>
-
-            <casko-details-box
-              headline="Geometry defaults"
-              .open=${this._geometryPanelOpen}
-              .expandActionLabel=${"Expand geometry defaults"}
-              .collapseActionLabel=${"Collapse geometry defaults"}
-              .expandActionIcon=${"navigation-down"}
-              .collapseActionIcon=${"navigation-up"}
-              @open-change=${u(this, lt)}>
-              <div class="box-intro">
-                These values are the fallback for every layer unless the layer sets its own
-                override.
-              </div>
-
-              ${l(this, s, ot).call(this, {
-      label: "Values",
-      description: "Positive values separated by spaces, commas, or new lines.",
-      value: this._globalSettings.values,
-      distributeValues: this._globalSettings.distributeValues,
-      totalValue: l(this, s, Be).call(this, this._globalSettings.values, this._globalSettings.distributeValues, this._globalSettings.totalValue),
-      onInput: u(this, De),
-      onDistributeToggle: u(this, We),
-      onTotalInput: u(this, T).call(this, "totalValue")
-    })}
-
-              <div class="fields compact-grid">
-                ${l(this, s, ee).call(this, {
-      label: "Radius values",
-      description: "One or more positive radius values separated by spaces, commas, or new lines.",
-      value: this._globalSettings.radiusValues,
-      onInput: u(this, Ne)
-    })}
-                ${l(this, s, ee).call(this, {
-      label: "Height values",
-      description: "One or more positive height values separated by spaces, commas, or new lines.",
-      value: this._globalSettings.heightValues,
-      onInput: u(this, qe)
-    })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${l(this, s, C).call(this, {
-      label: "Theta",
-      description: "Rotation in degrees.",
-      value: this._globalSettings.thetaDegrees,
-      min: -180,
-      max: 180,
-      step: 1,
-      onInput: u(this, T).call(this, "thetaDegrees")
-    })}
-                ${l(this, s, ct).call(this, {
-      label: "Alignment",
-      value: this._globalSettings.alignment,
-      description: "Choose whether theta represents the start, center, or end of the first sector.",
-      onChange: (i) => u(this, Ge).call(this, i)
-    })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${l(this, s, C).call(this, {
-      label: "Gap",
-      description: "Space between sectors.",
-      value: this._globalSettings.gap,
-      min: 0,
-      max: 48,
-      step: 1,
-      onInput: u(this, T).call(this, "gap")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "Border radius",
-      description: "Rounds the rendered sector path corners.",
-      value: this._globalSettings.borderRadius,
-      min: 0,
-      max: 48,
-      step: 1,
-      onInput: u(this, T).call(this, "borderRadius")
-    })}
-              </div>
-
-              <div class="fields compact-grid">
-                ${l(this, s, C).call(this, {
-      label: "Center X",
-      description: "Horizontal center position of the sector set.",
-      value: this._globalSettings.centerX,
-      min: 0,
-      max: L,
-      step: 1,
-      onInput: u(this, T).call(this, "centerX")
-    })}
-                ${l(this, s, C).call(this, {
-      label: "Center Y",
-      description: "Vertical center position of the sector set.",
-      value: this._globalSettings.centerY,
-      min: 0,
-      max: L,
-      step: 1,
-      onInput: u(this, T).call(this, "centerY")
     })}
               </div>
             </casko-details-box>
@@ -1636,7 +1638,6 @@ k.styles = [
       }
 
       .box-intro {
-        margin-bottom: 0.75rem;
         color: #49566f;
         line-height: 1.4;
       }
@@ -1846,4 +1847,4 @@ export {
   k as CircularSectorDashboardElement,
   Da as default
 };
-//# sourceMappingURL=circular-sector.dashboard-D5r6EVGf.js.map
+//# sourceMappingURL=circular-sector.dashboard-Be4OJSXu.js.map

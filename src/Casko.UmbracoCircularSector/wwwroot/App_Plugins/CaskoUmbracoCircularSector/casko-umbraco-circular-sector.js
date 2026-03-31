@@ -10,7 +10,7 @@ const a = [
     name: "Casko Umbraco Circular Sector Dashboard",
     alias: "Casko.UmbracoCircularSector.Dashboard",
     type: "dashboard",
-    js: () => import("./circular-sector.dashboard-D5r6EVGf.js"),
+    js: () => import("./circular-sector.dashboard-Be4OJSXu.js"),
     meta: {
       label: "Circular Sector Builder",
       pathname: "circular-sector-builder"
