@@ -1,0 +1,14 @@
+{
+  "id": "Casko.UmbracoCircularSector",
+  "name": "Casko.UmbracoCircularSector",
+  "version": "0.0.0",
+  "allowTelemetry": true,
+  "extensions": [
+    {
+      "name": "Casko Umbraco Circular Sector Bundle",
+      "alias": "Casko.UmbracoCircularSector.Bundle",
+      "type": "bundle",
+      "js": "/App_Plugins/CaskoUmbracoCircularSector/casko-umbraco-circular-sector.js"
+    }
+  ]
+}
